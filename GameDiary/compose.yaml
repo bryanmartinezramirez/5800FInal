@@ -1,0 +1,99 @@
+name: gamediary
+x-bus: &bus
+  BROKER_HOST: rabbitmq
+  BROKER_USER: diary
+  BROKER_PASSWORD: ${BROKER_PASSWORD:-gamediary-local}
+services:
+  rabbitmq:
+    image: rabbitmq:4.0.5-management
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: diary
+      RABBITMQ_DEFAULT_PASS: ${BROKER_PASSWORD:-gamediary-local}
+    ports: ["127.0.0.1:15672:15672"]
+    volumes: [rabbit-data:/var/lib/rabbitmq]
+    healthcheck:
+      test: ["CMD","rabbitmq-diagnostics","-q","ping"]
+      interval: 5s
+      timeout: 6s
+      retries: 24
+      start_period: 15s
+  catalog:
+    build: {context: ., args: {MODULE: catalog}}
+    volumes: [catalog-data:/data]
+    environment:
+      DB_URL: jdbc:h2:file:/data/catalog
+      IGDB_CLIENT_ID: ${IGDB_CLIENT_ID:-}
+      IGDB_CLIENT_SECRET: ${IGDB_CLIENT_SECRET:-}
+    healthcheck:
+      test: ["CMD","bash","-ec","exec 3<>/dev/tcp/127.0.0.1/8081; printf 'GET /health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; read -r line <&3; [[ $$line == *' 200 '* ]]"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+      start_period: 20s
+  sync:
+    build: {context: ., args: {MODULE: sync}}
+    volumes: [sync-data:/data]
+    environment:
+      <<: *bus
+      DB_URL: jdbc:h2:file:/data/sync
+      STEAM_API_KEY: ${STEAM_API_KEY:-}
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","bash","-ec","exec 3<>/dev/tcp/127.0.0.1/8082; printf 'GET /health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; read -r line <&3; [[ $$line == *' 200 '* ]]"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+      start_period: 20s
+  analytics:
+    build: {context: ., args: {MODULE: analytics}}
+    volumes: [analytics-data:/data]
+    environment:
+      <<: *bus
+      DB_URL: jdbc:h2:file:/data/analytics
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","bash","-ec","exec 3<>/dev/tcp/127.0.0.1/8083; printf 'GET /health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; read -r line <&3; [[ $$line == *' 200 '* ]]"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+      start_period: 20s
+  library:
+    build: {context: ., args: {MODULE: library}}
+    volumes: [library-data:/data]
+    environment:
+      <<: *bus
+      DB_URL: jdbc:h2:file:/data/library
+      CATALOG_URL: http://catalog:8081
+      SYNC_URL: http://sync:8082
+      ANALYTICS_URL: http://analytics:8083
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+      catalog: {condition: service_healthy}
+      sync: {condition: service_healthy}
+      analytics: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","bash","-ec","exec 3<>/dev/tcp/127.0.0.1/8080; printf 'GET /health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; read -r line <&3; [[ $$line == *' 200 '* ]]"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+      start_period: 20s
+  checks:
+    image: python:3.13-alpine
+    profiles: [test]
+    environment:
+      GAME_BASE: http://library:8080
+      RECOVERY_STATE: /state/probe.json
+    volumes: [./acceptance:/checks:ro, test-state:/state]
+    entrypoint: ["python","/checks/check.py"]
+volumes:
+  rabbit-data: {}
+  catalog-data: {}
+  sync-data: {}
+  analytics-data: {}
+  library-data: {}
+  test-state: {}

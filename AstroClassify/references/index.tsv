@@ -1,0 +1,4 @@
+SPLAT	L0	spex-L0.txt	Burgasser & McElwain 2006, AJ 131, 1007 · SpeX Prism Library
+SPLAT	T4	spex-T4.txt	Burgasser et al. 2004, AJ 127, 2856 · SpeX Prism Library
+SAND	1200 K · [M/H] -0.35 · α 0.2	SAND_z-0.35_a0.2_t1200_g5.0_gold.fits	Gerasimov et al. SAND · recommended gold · log g 5.0
+SAND	1200 K · [M/H] -2.2 · α 0.35	SAND_z-2.2_a0.35_t1200_g5.0_gold.fits	Gerasimov et al. SAND · recommended gold · log g 5.0

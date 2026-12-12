@@ -1,0 +1,25 @@
+@startuml
+left to right direction
+actor Player
+actor "Another player" as friend
+rectangle Playmark {
+ usecase "Find a title and save it" as add
+ usecase "Track play status" as status
+ usecase "Rate and publish review" as review
+ usecase "Find a public Steam profile" as people
+ usecase "Read community reviews" as feed
+ usecase "Log a dated session" as session
+ usecase "Read annual recap" as stats
+ usecase "Link Steam identity" as link
+ usecase "Queue an import and check job" as sync
+}
+Player --> add
+Player --> status
+Player --> review
+friend --> feed
+Player --> people
+Player --> session
+Player --> stats
+Player --> link
+Player --> sync
+@enduml

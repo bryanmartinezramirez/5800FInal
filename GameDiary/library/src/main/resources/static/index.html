@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Playmark · Discover games</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <button class="brand" data-tab="discover" aria-label="Playmark home"><span class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32"><path fill="currentColor" d="M6 3h20v26l-10-6-10 6V3Z"/><path fill="#14211d" d="m13 8 9 6-9 6Z"/></svg></span>playmark<span class="brand-dot">.</span></button>
+        <nav aria-label="Main navigation">
+          <button data-tab="discover">Games</button><button data-tab="library">Collection</button><button data-tab="diary">Diary</button><button data-tab="feed">Community</button><button data-tab="recap">Stats</button>
+        </nav>
+        <button data-tab="account" id="handle">My profile</button>
+      </div>
+    </header>
+    <div class="frame">
+      <main>
+        <div class="title" id="pageTitle">
+          <div>
+            <p class="kicker" id="sectionTag">Collection</p>
+            <h1 id="heading">My library</h1>
+          </div>
+          <button class="accent" data-tab="discover" id="find">
+            + Find a game
+          </button>
+        </div>
+        <p id="message" role="status" aria-live="polite"></p>
+        <section id="library" class="view">
+          <div class="collection-tools"><span id="shelfCount" class="sub"></span><label>Filter <select id="shelfFilter"><option value="ALL">All games</option><option value="BACKLOG">Backlog</option><option value="PLAYING">Playing</option><option value="COMPLETED">Completed</option><option value="ON_HOLD">On hold</option><option value="DROPPED">Dropped</option></select></label></div><div id="shelf" class="grid"></div>
+          <div class="empty" id="shelfEmpty">
+            <span class="emptyicon" aria-hidden="true">▤</span>
+            <h2>Your shelf is open</h2>
+            <p>
+              Add a game you’re playing, or bring in the two-game demo library.
+            </p>
+            <button class="accent" data-tab="discover">Discover games</button
+            ><button class="soft" id="emptyImport">Import demo library</button>
+          </div>
+        </section>
+        <section id="discover" class="view" hidden>
+          <div class="hero"><div class="hero-content"><p class="kicker">THE GAME JOURNAL</p><h1>Every game.<br/>Every play.</h1><p>Discover your next favorite. Keep track of what you play, rate your experiences, and share your story.</p><button class="accent" data-tab="library">Explore your collection <span aria-hidden="true">↗</span></button></div><div class="hero-credit">Red Dead Redemption 2 · Featured artwork</div></div>
+          <div class="section-heading"><h2>Find a game</h2><span>Search the catalog</span></div>
+          <form id="searchForm" class="bar">
+            <label
+              >Catalog<select id="provider">
+                <option value="steam">Steam Store · live</option>
+                <option value="igdb" disabled>IGDB · checking setup</option>
+                <option value="demo">Demo catalog · offline</option>
+              </select></label
+            ><label class="grow"
+              >Game title<input
+                id="query"
+                placeholder="e.g. Portal, Destiny, Hades"
+                required
+                maxlength="80" /></label
+            ><button class="accent">Search</button>
+          </form>
+          <p id="catalogHint" class="sub" hidden></p>
+          <div id="searchResults" hidden><div class="section-heading"><h2>Search results</h2><button class="textbtn" id="clearSearch">Clear search</button></div><div id="hits" class="grid"></div></div>
+          <div id="featuredSection"><div class="section-heading"><h2>Worth a play</h2><span>Handpicked for discovery</span></div><div id="featured" class="grid featured-grid"></div></div>
+        </section>
+        <section id="diary" class="view" hidden>
+          <form id="sessionForm" class="bar">
+            <label class="grow"
+              >Game<select id="diaryGame" required></select></label
+            ><label>Played on<input type="date" id="day" required /></label
+            ><label
+              >Minutes<input
+                type="number"
+                id="minutes"
+                value="45"
+                min="1"
+                max="1440"
+                required /></label
+            ><button class="accent">Log session</button>
+          </form>
+          <div id="sessions" class="entries"></div>
+        </section>
+        <section id="recap" class="view" hidden>
+          <form id="yearForm" class="bar">
+            <label
+              >Diary year<input
+                id="year"
+                type="number"
+                min="1900"
+                max="3000"
+                required /></label
+            ><button class="soft">Update recap</button>
+          </form>
+          <div id="stats"></div>
+        </section>
+        <section id="feed" class="view" hidden>
+          <div class="community-intro"><div><p class="kicker">THE PLAYMARK COMMUNITY</p><h2>Good games. Better company.</h2><p>Find players, explore their collections, and follow their next great play.</p></div><button class="accent" id="editCommunity">Edit my profile</button></div>
+          <div class="section-heading"><h2>Members</h2><span>Search Playmark</span></div>
+          <form id="memberForm" class="bar"><label class="grow">Username or display name<input id="memberQuery" maxlength="80" placeholder="Search members…"/></label><button class="accent">Search</button></form>
+          <div id="members" class="member-grid" aria-live="polite"></div>
+          <div class="section-heading"><h2>Reviews</h2><select id="feedFilter" aria-label="Review feed"><option value="all">Everyone</option><option value="following">Following</option></select></div>
+          <div id="reviews" class="entries"></div>
+          <details class="steam-panel"><summary>Find someone on Steam</summary><p class="sub">Steam display names may match multiple people. Search on Steam, then open a result and copy its individual profile URL for a preview here.</p>
+          <form id="playerForm" class="bar"><label class="grow">Steam name, search link or profile URL<input id="playerQuery" maxlength="240" required placeholder="e.g. castroirocz or steamcommunity.com/id/…"/></label><button class="soft">Find player</button></form><div id="playerResult" aria-live="polite"></div></details>
+        </section>
+        <section id="account" class="view" hidden>
+          <div class="accountgrid">
+            <article class="box">
+              <h2>Local profile</h2>
+              <p>
+                Your local identity is saved in this browser. Create a public member profile to let others discover your collection.
+              </p>
+              <form id="profileForm">
+                <label
+                  >Display name<input
+                    id="nickname"
+                    maxlength="40"
+                    required /></label
+                ><button class="soft">Save name</button>
+              </form>
+              <hr/><form id="communityForm"><h3>Member profile</h3><label>Username<input id="memberHandle" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="your_username"/></label><label>Bio<textarea id="memberBio" maxlength="240" rows="3" placeholder="What do you love to play?"></textarea></label><fieldset id="favoriteField"><legend>Favorite games · choose up to 4</legend><div id="favoriteChoices"></div></fieldset><label class="checkline"><input type="checkbox" id="publicProfile"/> Publish my member profile and collection</label><label class="checkline"><input type="checkbox" id="showSteam"/> Show my linked Steam profile and avatar</label><p class="sub">Reviews published from your collection remain public. Your diary and browser credentials are not shared.</p><button class="accent">Save member profile</button></form>
+            </article>
+            <article class="box">
+              <h2>Steam account</h2>
+              <p id="steamStatus"></p>
+              <a class="soft" href="/api/accounts/steam/connect"
+                >Sign in with Steam ↗</a
+              ><button class="accent" id="steamImport" disabled>
+                Import owned games
+              </button>
+              <p class="note" id="steamHint"></p><ol class="steam-steps"><li>Sign in with Steam using the button above.</li><li>For real library imports, register a Steam Web API key. Put it in <code>GameDiary/.env</code> as <code>STEAM_API_KEY=your_key</code>, then restart Playmark. Never share the key.</li><li>Set Steam Game details to Public, then import.</li></ol><a class="textbtn" href="https://steamcommunity.com/my/edit/settings" target="_blank" rel="noopener noreferrer">Steam privacy settings ↗</a>
+              <a
+                id="steamKeyLink" hidden
+                class="textbtn"
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://steamcommunity.com/dev/apikey"
+                >Steam API key registration ↗</a
+              >
+              <p id="steamJob" class="job" role="status"></p>
+            </article>
+            <article class="box">
+              <h2>Demo import</h2>
+              <p>
+                Try Playmark with two sample games: Portal 2 and Destiny 2.
+              </p>
+              <button id="demoImport" class="soft">Import demo library</button>
+              <p id="job" class="job" role="status"></p>
+            </article>
+          </div>
+        </section>
+        <dialog id="memberDetail"><div class="detailHead"><div><p class="kicker">PLAYER PROFILE</p><h2 id="memberTitle"></h2></div><button class="soft" id="closeMember">Close</button></div><div id="memberBody"></div></dialog>
+        <dialog id="detail">
+          <div class="detailHead">
+            <div>
+              <p class="kicker">Your game journal</p>
+              <h2 id="detailTitle"></h2>
+            </div>
+            <button class="soft" id="close">Close</button>
+          </div>
+          <div id="detailArt"></div>
+          <p id="detailsMeta"></p>
+          <form id="stateForm" class="bar">
+            <label class="grow">Move to<select id="stateTarget"></select></label
+            ><button class="soft">Update status</button>
+          </form>
+          <form id="reviewForm">
+            <label>Rating<select id="rating"></select></label
+            ><label
+              >Public review<textarea
+                id="reviewText"
+                required
+                maxlength="1500"
+                rows="3"
+              ></textarea></label
+            ><button class="accent">Publish review</button>
+          </form>
+          <button class="textbtn" id="toDiary">
+            Log a session for this game →
+          </button>
+          <p id="detailMessage" role="status"></p>
+        </dialog>
+      <footer><span class="footer-brand">playmark.</span><span>Keep playing. Keep remembering.</span><span>Game artwork via Steam · CS 5800 project</span></footer></main>
+    </div>
+  </body>
+</html>

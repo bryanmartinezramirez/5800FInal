@@ -1,0 +1,22 @@
+@startuml
+actor Player
+participant Library
+participant Sync
+queue RabbitMQ
+participant Analytics
+Player -> Library : POST sync (DEMO or STEAM)
+Library -> Sync : request job
+Sync -> Sync : transaction: job + outbox
+Sync --> Player : 202 job ID (via Library)
+Sync -> RabbitMQ : import.request
+RabbitMQ -> Sync : deliver command to worker
+Sync -> Sync : import via selected provider
+Sync -> RabbitMQ : import.result
+RabbitMQ -> Library : deliver imported titles
+Library -> Library : merge titles + outbox
+Library -> RabbitMQ : library.status / import.applied
+RabbitMQ -> Analytics : project shelf status
+RabbitMQ -> Sync : confirm library applied titles
+Player -> Library : GET job / statistics
+Library --> Player : job COMPLETE / current projection
+@enduml

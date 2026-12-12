@@ -1,0 +1,39 @@
+@startuml
+hide empty members
+interface Classifier
+class "Classifier.Ratio" as Ratio
+class "Classifier.Template" as Template
+class DemoForest
+Classifier <|.. Ratio
+Classifier <|.. Template
+Classifier <|.. DemoForest
+class ClassificationFacade
+class CandidateStore
+enum ReviewState
+abstract class LoaderCreator
+class CsvCreator
+class FitsCreator
+interface Loader
+class CsvAdapter
+class JwstFitsAdapter
+abstract class Check {
+  +handle(bins)
+}
+class ContaminationCheck
+class CoverageCheck
+class SnrCheck
+ClassificationFacade --> Classifier : selects
+ClassificationFacade --> LoaderCreator
+ClassificationFacade --> Check
+ClassificationFacade --> CandidateStore
+CandidateStore --> ReviewState
+LoaderCreator <|-- CsvCreator
+LoaderCreator <|-- FitsCreator
+LoaderCreator ..> Loader : creates
+Loader <|.. CsvAdapter
+Loader <|.. JwstFitsAdapter
+Check <|-- ContaminationCheck
+Check <|-- CoverageCheck
+Check <|-- SnrCheck
+Check --> Check : next
+@enduml

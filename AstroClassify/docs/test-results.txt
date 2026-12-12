@@ -1,0 +1,6 @@
+Maven 3.9.11 · Java 21 · Java release 17
+
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.340 s -- in edu.cpp.astro.ScienceTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.119 s -- in edu.cpp.astro.ReferenceTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in edu.cpp.astro.OverlayTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.11 s -- in edu.cpp.astro.WebAcceptanceTest

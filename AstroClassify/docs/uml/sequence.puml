@@ -1,0 +1,23 @@
+@startuml
+actor Researcher as r
+participant AstroController as api
+participant ClassificationFacade as f
+participant "Loader / checks" as q
+participant Classifier as c
+database "CandidateStore / SQLite" as db
+r -> api : POST /api/spectra
+api -> f : run(file, method, family, HDU)
+f -> q : load, clean, check coverage and SNR
+alt fails a quality gate
+  q --> api : validation exception
+  api --> r : HTTP 422 and reason
+else valid
+  f -> c : classify(normalized bins, references)
+  c --> f : closest label and distance
+  f -> db : save result + overlay + PENDING
+  api --> r : HTTP 201, result and allowed actions
+  r -> api : PATCH review(status, version)
+  api -> db : compare version and transition
+  db --> r : updated review
+end
+@enduml

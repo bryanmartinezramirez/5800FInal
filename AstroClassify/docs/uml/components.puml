@@ -1,0 +1,28 @@
+@startuml
+skinparam componentStyle rectangle
+top to bottom direction
+actor Researcher
+rectangle "One Spring Boot process · port 8088" {
+  [Browser UI + AstroController] as ui
+  [ClassificationFacade] as facade
+  [CSV / FITS adapters] as adapters
+  [Quality checks + normalization] as quality
+  [Classifier strategies] as strategies
+  [ReferenceLibrary] as refs
+  [OverlaySampler] as plot
+  [CandidateStore + review states] as repo
+  [ProgressObserver] as obs
+}
+database "SQLite file" as db
+Researcher --> ui
+ui --> facade
+ui --> repo : review / export
+facade --> adapters
+facade --> quality
+facade --> strategies
+strategies ..> refs : reference inputs
+facade --> plot
+facade --> repo
+facade ..> obs : stage event
+repo --> db
+@enduml

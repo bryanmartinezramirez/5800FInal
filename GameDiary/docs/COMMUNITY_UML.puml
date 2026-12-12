@@ -1,0 +1,10 @@
+@startuml
+actor Player
+Player --> CommunityController : HTTP /api/community
+CommunityController --> Profiles : resolve private browser identity
+CommunityController --> Community : search, edit, follow, page
+CommunityController --> OtherServices : optional verified Steam profile
+Community --> LibraryService : favorites and public shelf
+Community --> "H2: members, favorites, follows" : persistence
+OtherServices --> "Sync service" : REST
+@enduml

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AstroClassify · Spectrum review</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js?v=quality2" defer></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="symbol" aria-hidden="true">∿</span> AstroClassify
+      </div>
+      <nav>
+        <a href="#workbench">Workbench</a><a href="#catalog">Catalog</a>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <p class="eyebrow">Spectral analysis</p>
+          <h1>Classification workbench</h1>
+          <p>
+            Compare a near-infrared spectrum with a reference, then record your
+            review.
+          </p>
+        </div>
+        <a class="outline" href="/api/catalog.csv">Export accepted CSV ↓</a>
+      </div>
+      <div class="layout" id="workbench">
+        <section class="panel controls">
+          <h2>Analyze a spectrum</h2>
+          <form id="upload">
+            <label for="file">Observed spectrum</label
+            ><input id="file" type="file" accept=".csv,.fits,.fit,.fts" />
+            <div class="hint">CSV or FITS · up to 100 MB</div>
+            <label for="method">Classifier</label
+            ><select id="method">
+              <option value="TEMPLATE">Template matching</option>
+              <option value="RATIO">J / H / K ratios</option>
+              <option value="FOREST">Random forest · demo</option>
+            </select>
+            <label for="family">Reference library</label
+            ><select id="family">
+              <option value="DEMO">Synthetic teaching set</option>
+            </select>
+            <div id="fitsPanel" hidden>
+              <label for="hdu">Spectral extension</label>
+              <select id="hdu"></select>
+              <small id="fitsHint" aria-live="polite"></small>
+            </div>
+            <button class="primary" id="analyze" type="submit">
+              Analyze uploaded spectrum</button
+            ><button class="secondary" id="preview" type="button">Preview spectrum &amp; quality</button><button class="secondary" id="demo" type="button">
+              Run synthetic T4 example
+            </button>
+          </form>
+          <a class="smalllink" href="/samples/demo-T4.csv" download
+            >Download example CSV</a
+          >
+        </section>
+        <section class="panel chart">
+          <div class="charthead">
+            <div>
+              <p class="eyebrow">Spectrum viewer</p>
+              <h2 id="plotTitle">Spectrum preview</h2>
+            </div>
+            <span class="unit" id="plotRange">—</span>
+          </div>
+          <canvas
+            id="plot"
+            width="820"
+            height="330"
+            aria-label="Line chart of normalized flux versus wavelength"
+          ></canvas>
+          <div class="legend">
+            <span><i></i>Observed</span
+            ><span id="refLegend"><i class="gold"></i>Reference</span><span id="flagLegend" hidden><i style="background:#f4a187"></i>Flagged bin</span>
+          </div>
+          <p class="caption" id="caption">
+            Select a spectrum to view its measurements, even when quality checks fail.
+          </p>
+        </section>
+      </div>
+      <p id="notice" role="status" aria-live="polite"></p>
+      <section class="panel result" id="csvCatalog" hidden>
+        <p class="eyebrow">Results CSV · read-only</p><h2 id="csvTitle">Catalog preview</h2>
+        <p id="csvSummary"></p><div class="scroll"><table><thead id="csvHead"></thead><tbody id="csvRows"></tbody></table></div>
+        <p class="muted">A results catalog is not a wavelength/flux spectrum. Upload the corresponding original FITS to plot or classify it.</p>
+      </section><section class="panel result" id="diagnostic" hidden>
+        <p class="eyebrow">Quality inspection · not a classification</p>
+        <h2 id="qualityTitle">Spectrum preview</h2><p id="qualitySummary"></p>
+        <div id="qualityMetrics" class="metrics"></div><ul id="qualityWarnings"></ul>
+        <div class="scroll"><table><thead><tr><th>Window (µm)</th><th>Clean bins</th><th>Selected classifier</th></tr></thead><tbody id="qualityWindows"></tbody></table></div>
+        <p class="muted">Preview only; no catalog entry or spectral type is assigned. Flagged fraction is the percentage of valid wavelength bins flagged by this app (DQ bit 0, explicit flag, or |contam| &gt; 0.2 × max(|flux|, error)). Above 20% is a classification warning; all valid measurements remain visible. Available ratios are diagnostic only.</p>
+      </section><section class="panel result" id="analysis" hidden>
+        <div>
+          <p class="eyebrow">Classification result</p>
+          <h2 id="nearest"></h2>
+          <p id="provenance"></p>
+        </div>
+        <div id="metrics" class="metrics"></div>
+        <div class="review">
+          <div><b id="review-state"></b><small id="steps"></small></div>
+          <div id="actions"></div>
+        </div>
+      </section>
+      <section class="panel catalog" id="catalog">
+        <div class="charthead">
+          <div>
+            <p class="eyebrow">Local catalog</p>
+            <h2>Review history</h2>
+          </div>
+          <a class="smalllink" href="/api/catalog.csv?acceptedOnly=false"
+            >Export all CSV ↓</a
+          >
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Spectrum</th>
+                <th>Nearest reference</th>
+                <th>Classifier</th>
+                <th>Review</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p id="empty" class="muted">
+          Your first analyzed spectrum will appear here.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

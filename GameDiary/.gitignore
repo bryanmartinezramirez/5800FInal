@@ -1,0 +1,14 @@
+target/
+*.db*
+*.mv.db
+*.trace.db
+.env
+data/
+.DS_Store
+.idea/
+*.iml
+
+# Local credentials
+.env.*
+!.env.example
+*.log

@@ -1,0 +1,12 @@
+PASS live Steam Store over both REST services
+PASS live keyless numeric-ID and vanity public previews
+BROWSER SCENARIOS PASSED
+PASS  Unconfigured providers, actionable errors and Steam display-name discovery
+PASS  Search catalog and add a game
+PASS  Enforce rating rules and publish a review with real game artwork
+PASS  Deliver a diary event and build year-specific statistics
+PASS  Import twice through RabbitMQ; preserve user edits and separate Steam minutes
+PASS  Second profile has an independent shelf and can see the public review
+PASS  Library acknowledged the session while analytics was stopped
+PASS  Restarted consumer projected one queued 37-minute session
+PASS actual previous release -> new folder, same browser cookie, existing shelf/review, artwork and native .env capability flags.

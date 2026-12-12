@@ -1,0 +1,29 @@
+@startuml
+skinparam componentStyle rectangle
+actor Player
+component "Library service\n8080 · UI and REST" as lib
+component "Catalog service\n8081 · search and cache" as cat
+component "Sync service\n8082 · links and jobs" as sync
+component "Analytics service\n8083 · projections" as ana
+queue "RabbitMQ\ngamediary.events.v1" as bus
+cloud "Steam Store / IGDB" as stores
+cloud "Steam Community / Web API / OpenID" as steam
+database "Shelf, diary, reviews" as ldb
+database "Metadata cache" as cdb
+database "Accounts, jobs" as sdb
+database "Session and state facts" as adb
+Player --> lib
+lib --> cat : HTTP
+lib --> sync : HTTP
+lib --> ana : HTTP
+lib --> steam : verify OpenID
+cat --> stores : HTTPS
+sync --> steam : owned games and profiles
+lib <--> bus : import results / diary / status
+sync <--> bus : commands / results / acknowledgments
+bus --> ana : persisted fact events
+lib --> ldb
+cat --> cdb
+sync --> sdb
+ana --> adb
+@enduml

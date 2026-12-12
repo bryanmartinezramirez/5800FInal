@@ -1,0 +1,33 @@
+@startuml
+hide empty members
+interface GameProvider
+class SteamCatalogAdapter
+class IgdbAdapter
+class CachedCatalogProxy
+class DemoCatalog
+GameProvider <|.. SteamCatalogAdapter
+GameProvider <|.. IgdbAdapter
+GameProvider <|.. DemoCatalog
+CachedCatalogProxy o-- GameProvider : delegates after cache miss
+abstract class "Importers.Creator" as Creator
+class DemoCreator
+class SteamCreator
+interface "Importers.Strategy" as Strategy
+class "Importers.SteamImport" as SteamImport
+Creator <|-- DemoCreator
+Creator <|-- SteamCreator
+Creator ..> Strategy : creates
+Strategy <|.. SteamImport
+class ImportWorker
+class ImportLibraryCommand
+class ImportJobs
+ImportWorker --> ImportLibraryCommand
+ImportLibraryCommand --> ImportJobs : execute on receiver
+ImportJobs --> Creator
+class LibraryService
+enum PlayState
+LibraryService --> PlayState
+class AnalyticsProjection
+class RecapBuilder
+AnalyticsProjection --> RecapBuilder
+@enduml

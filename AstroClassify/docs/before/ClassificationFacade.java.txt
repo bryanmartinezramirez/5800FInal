@@ -1,0 +1,54 @@
+package edu.cpp.astro.service;
+import edu.cpp.astro.io.SpectrumImport;
+import edu.cpp.astro.review.ReviewState;
+import edu.cpp.astro.science.*;
+import edu.cpp.astro.science.Spectra.*;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.*;
+import org.slf4j.*;
+import java.io.*;
+import java.util.*;
+
+@Service
+public class ClassificationFacade {
+    public record Stage(String analysis,String message){}
+    public record PlotPoint(double wave,double observed,Double reference){}
+    public record Result(String id,String filename,String algorithm,String family,String type,String source,boolean candidate,
+        double distance,double threshold,double snr,Features ratios,int cleanBins,List<PlotPoint> plot,List<String> steps){}
+    private final ReferenceLibrary refs; private final CandidateStore store;
+    private final ApplicationEventPublisher events;
+    private final Map<String,Classifier> methods=Map.of("RATIO",new Classifier.Ratio(),"TEMPLATE",new Classifier.Template(),"FOREST",new DemoForest());
+    public ClassificationFacade(ReferenceLibrary refs,CandidateStore store,ApplicationEventPublisher events){
+        this.refs=refs;this.store=store;this.events=events;
+    }
+    private void stage(String id,List<String> trace,String name){trace.add(name);events.publishEvent(new Stage(id,name));}
+    public Result run(String name,InputStream file,String method,String family,Integer hdu){
+        var classifier=methods.get(method);
+        if(classifier==null) throw new IllegalArgumentException("Unknown classifier.");
+        if(method.equals("FOREST") && !family.equals("DEMO")) throw new IllegalArgumentException("The teaching forest was trained on synthetic M8/L3/T4 examples. Select DEMO.");
+        var library=refs.get(family);
+        String id=UUID.randomUUID().toString(); var trace=new ArrayList<String>();
+        var raw=SpectrumImport.forName(name).load(file,hdu);
+        stage(id,trace,"Imported "+raw.size()+" bins");
+        var clean=QualityChain.standard().handle(raw);
+        var normalized=Spectra.normalize(clean);
+        stage(id,trace,"Passed quality checks and normalized");
+        var match=classifier.classify(normalized,library);
+        stage(id,trace,"Compared with "+family+" references");
+        var plot=new ArrayList<PlotPoint>();
+        int step=Math.max(1,(normalized.size()+799)/800);
+        for(int i=0;i<normalized.size();i+=step){
+            Bin b=normalized.get(i);var y=Spectra.interpolate(match.reference().bins(),b.wave());
+            plot.add(new PlotPoint(b.wave(),b.flux(),y.isPresent()?y.getAsDouble():null));
+        }
+        var result=new Result(id,name,method,family,match.type(),match.source(),match.candidate(),match.distance(),match.limit(),
+            Spectra.snr(clean),Spectra.features(normalized),clean.size(),plot,trace);
+        store.save(result,ReviewState.PENDING);return result;
+    }
+}
+@Component
+class ProgressObserver {
+    private static final Logger LOG=LoggerFactory.getLogger(ProgressObserver.class);
+    @EventListener public void record(ClassificationFacade.Stage stage){LOG.info("Analysis {}: {}",stage.analysis(),stage.message());}
+}

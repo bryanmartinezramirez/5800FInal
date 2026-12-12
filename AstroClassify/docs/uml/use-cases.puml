@@ -1,0 +1,20 @@
+@startuml
+left to right direction
+actor Researcher as r
+rectangle AstroClassify {
+  usecase "Upload CSV or FITS" as u
+  usecase "Select method and reference family" as m
+  usecase "Choose spectral HDU" as hdu
+  usecase "Check quality and classify" as c
+  usecase "Inspect reference overlay" as p
+  usecase "Flag, accept or reject" as d
+  usecase "Export reviewed catalog" as e
+}
+r --> hdu
+r --> u
+r --> m
+u ..> c : <<include>>
+r --> p
+r --> d
+r --> e
+@enduml
